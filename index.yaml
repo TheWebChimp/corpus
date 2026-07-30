@@ -86,6 +86,27 @@ sections:
       - id: "02-21"
         label: Side Effect Discipline
         file: 02-express-api/side-effect-discipline.md
+      - id: "02-22"
+        label: Multi-Tenant Data Isolation
+        file: 02-express-api/multi-tenant-data-isolation.md
+      - id: "02-23"
+        label: M2M Auth
+        file: 02-express-api/m2m-auth.md
+      - id: "02-24"
+        label: Backend SSE Proxy
+        file: 02-express-api/sse-proxy.md
+      - id: "02-25"
+        label: Storage Adapter (Lazy SDK)
+        file: 02-express-api/storage-adapter.md
+      - id: "02-26"
+        label: Data Sync Template
+        file: 02-express-api/data-sync-template.md
+      - id: "02-27"
+        label: Multi-Model Generation
+        file: 02-express-api/multi-model-generation.md
+      - id: "02-28"
+        label: Settings Fallback Chain
+        file: 02-express-api/settings-fallback-chain.md
   - id: "03"
     title: Nuxt Dashboard
     leaves:
@@ -122,6 +143,12 @@ sections:
       - id: "03-11"
         label: Serial Queue
         file: 03-nuxt/serial-queue.md
+      - id: "03-12"
+        label: Namespaced Multi-Instance State
+        file: 03-nuxt/namespaced-multi-state.md
+      - id: "03-13"
+        label: Country-Aware Labels
+        file: 03-nuxt/country-aware-labels.md
   - id: "04"
     title: Prisma + MySQL
     leaves:
@@ -151,7 +178,13 @@ sections:
         file: 04-prisma/derived-state.md
   - id: "05"
     title: Shared Packages
-    file: 05-shared-packages/README.md
+    leaves:
+      - id: "05-01"
+        label: Share Package Setup
+        file: 05-shared-packages/README.md
+      - id: "05-02"
+        label: Dual-Schema Drafts (Zod)
+        file: 05-zod/dual-schema-drafts.md
   - id: "06"
     title: Testing
     leaves:
@@ -170,6 +203,9 @@ sections:
       - id: "06-05"
         label: Integration Test Safety
         file: 06-testing/integration-safety.md
+      - id: "06-06"
+        label: Pure Functions with DI
+        file: 06-testing/pure-functions-with-di.md
   - id: "07"
     title: Deployment
     file: 07-deployment/README.md
