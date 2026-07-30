@@ -1,0 +1,309 @@
+<script setup>
+import { FlexRender } from '@tanstack/vue-table';
+import { getCurrentInstance } from 'vue';
+import { VueDraggable } from 'vue-draggable-plus';
+import { useDataTableX } from './useDataTableX.js';
+import { SELECT_COL_ID, EXPAND_COL_ID, SPECIAL_COL_IDS } from './lib/column-model.js';
+import { ChevronRight, ChevronDown, GripVertical } from 'lucide-vue-next';
+import DataTableHeaderCell from './DataTableHeaderCell.vue';
+import DataTableToolbar from './DataTableToolbar.vue';
+import DataTablePagination from './DataTablePagination.vue';
+
+const props = defineProps({
+	columns: { type: Array, required: true },
+	data: { type: Array, required: true },
+	storageKey: { type: String, default: null },
+	loading: { type: Boolean, default: false },
+	manualPagination: { type: Boolean, default: false },
+	manualSorting: { type: Boolean, default: false },
+	manualFiltering: { type: Boolean, default: false },
+	rowCount: { type: Number, default: null },
+	getRowId: { type: Function, default: null },
+	getSubRows: { type: Function, default: null },
+	selectable: { type: Boolean, default: false },
+	stickyHeader: { type: Boolean, default: true },
+	density: { type: String, default: 'normal' },
+	showDensity: { type: Boolean, default: false },
+	columnManager: { type: Boolean, default: false },
+	reorderable: { type: Boolean, default: false },
+	resizable: { type: Boolean, default: false },
+	expandable: { type: Boolean, default: false },
+	pageSizes: { type: Array, default: () => [10, 25, 50, 100] },
+	pageSize: { type: Number, default: 10 },
+	showPageInput: { type: Boolean, default: true },
+});
+
+const emit = defineEmits([
+	'row-click', 'update:rowSelection', 'update:pagination',
+	'update:sorting', 'update:globalFilter', 'update:expanded',
+]);
+
+const { t } = useI18n();
+const { table, density, setDensity } = useDataTableX(props, emit);
+
+const instance = getCurrentInstance();
+const hasRowClick = computed(() => !!instance.vnode.props?.onRowClick);
+
+function alignClass(align) {
+	if (align === 'center') return 'text-center';
+	if (align === 'right') return 'text-right';
+	return 'text-left';
+}
+
+const fullHeaderOrder = computed(() => table.getVisibleLeafColumns().map(c => c.id));
+function onHeaderReorder(ids) {
+	const specials = ids.filter(id => SPECIAL_COL_IDS.includes(id));
+	const users = ids.filter(id => !SPECIAL_COL_IDS.includes(id));
+	table.setColumnOrder([...specials, ...users]);
+}
+function headerById(headerGroup, id) {
+	return headerGroup.headers.find(h => h.column.id === id);
+}
+function colMeta(id) {
+	return table.getColumn(id)?.columnDef.meta;
+}
+function colStyle(column) {
+	if (!props.resizable || SPECIAL_COL_IDS.includes(column.id)) return {};
+	const size = column.getSize();
+	return size ? { width: `${size}px`, minWidth: `${size}px` } : {};
+}
+</script>
+
+<template>
+	<div class="dtx-root" :class="`dtx--density-${density}`">
+		<data-table-toolbar
+			v-if="showDensity || columnManager || $slots.filters || $slots.export || $slots['toolbar-left'] || $slots['toolbar-right']"
+			:table="table"
+			:density="density"
+			:show-density="showDensity"
+			:column-manager="columnManager"
+			:reorderable="reorderable"
+			@density-change="setDensity"
+		>
+			<template v-for="name in ['filters', 'export', 'toolbar-left', 'toolbar-right']" #[name]="slotProps">
+				<slot :name="name" v-bind="slotProps" />
+			</template>
+		</data-table-toolbar>
+
+		<div class="dtx-wrapper" :class="{ 'dtx-wrapper--sticky': stickyHeader }">
+			<ui-table :class="{ 'dtx-table--fixed': resizable }">
+				<ui-table-header>
+					<template v-for="hg in table.getHeaderGroups()" :key="hg.id">
+						<vue-draggable
+							v-if="reorderable"
+							:model-value="fullHeaderOrder"
+							tag="tr"
+							handle=".dtx-drag-handle"
+							filter=".dtx-th-fixed"
+							:animation="180"
+							@update:model-value="onHeaderReorder($event)"
+						>
+							<ui-table-head
+								v-for="id in fullHeaderOrder"
+								:key="id"
+								:class="[alignClass(colMeta(id)?.align), { 'dtx-th-fixed': SPECIAL_COL_IDS.includes(id) }]"
+								:style="colStyle(table.getColumn(id))"
+							>
+								<ui-checkbox
+									v-if="id === SELECT_COL_ID"
+									:model-value="table.getIsAllPageRowsSelected() ? true : (table.getIsSomePageRowsSelected() ? 'indeterminate' : false)"
+									@update:model-value="table.toggleAllPageRowsSelected(!!$event)"
+									@click.stop
+								/>
+								<template v-else-if="id === EXPAND_COL_ID" />
+								<div v-else class="dtx-header-draggable">
+									<grip-vertical :size="12" class="dtx-drag-handle" />
+									<slot
+										v-if="colMeta(id)?.slotHeader && $slots[colMeta(id).slotHeader]"
+										:name="colMeta(id).slotHeader"
+										:column="table.getColumn(id)"
+									/>
+									<data-table-header-cell v-else :header="headerById(hg, id)" />
+								</div>
+							</ui-table-head>
+						</vue-draggable>
+						<ui-table-row v-else>
+							<ui-table-head
+								v-for="header in hg.headers"
+								:key="header.id"
+								:class="alignClass(header.column.columnDef.meta?.align)"
+								:style="colStyle(header.column)"
+							>
+								<template v-if="!header.isPlaceholder">
+									<ui-checkbox
+										v-if="header.column.id === SELECT_COL_ID"
+										:model-value="table.getIsAllPageRowsSelected() ? true : (table.getIsSomePageRowsSelected() ? 'indeterminate' : false)"
+										@update:model-value="table.toggleAllPageRowsSelected(!!$event)"
+										@click.stop
+									/>
+									<slot
+										v-else-if="header.column.columnDef.meta?.slotHeader && $slots[header.column.columnDef.meta.slotHeader]"
+										:name="header.column.columnDef.meta.slotHeader"
+										:column="header.column"
+									/>
+									<data-table-header-cell v-else :header="header" />
+								</template>
+							</ui-table-head>
+						</ui-table-row>
+					</template>
+				</ui-table-header>
+				<ui-table-body>
+					<template v-if="loading">
+						<ui-table-row>
+							<ui-table-cell :colspan="table.getVisibleLeafColumns().length" class="h-24">
+								<app-loader />
+							</ui-table-cell>
+						</ui-table-row>
+					</template>
+					<template v-else-if="table.getRowModel().rows.length">
+						<template v-for="row in table.getRowModel().rows" :key="row.id">
+							<ui-table-row
+								class="dtx-row"
+								:class="{ 'dtx-row--selected': row.getIsSelected(), 'cursor-pointer': hasRowClick }"
+								@click="emit('row-click', row.original)"
+							>
+								<ui-table-cell
+									v-for="cell in row.getVisibleCells()"
+									:key="cell.id"
+									:class="alignClass(cell.column.columnDef.meta?.align)"
+									:style="colStyle(cell.column)"
+								>
+									<button
+										v-if="cell.column.id === EXPAND_COL_ID"
+										class="dtx-expand-btn"
+										:style="{ marginLeft: `${row.depth * 16}px` }"
+										:disabled="!row.getCanExpand()"
+										@click.stop="row.toggleExpanded()"
+									>
+										<component :is="row.getIsExpanded() ? ChevronDown : ChevronRight" :size="14" />
+									</button>
+									<ui-checkbox
+										v-else-if="cell.column.id === SELECT_COL_ID"
+										:model-value="row.getIsSelected()"
+										:disabled="!row.getCanSelect()"
+										@update:model-value="row.toggleSelected(!!$event)"
+										@click.stop
+									/>
+									<slot
+										v-else-if="cell.column.columnDef.meta?.slotCell && $slots[cell.column.columnDef.meta.slotCell]"
+										:name="cell.column.columnDef.meta.slotCell"
+										:row="row.original"
+										:value="cell.getValue()"
+										:cell="cell"
+									/>
+									<flex-render
+										v-else-if="cell.column.columnDef.cell"
+										:render="cell.column.columnDef.cell"
+										:props="cell.getContext()"
+									/>
+									<template v-else>{{ cell.getValue() }}</template>
+								</ui-table-cell>
+							</ui-table-row>
+							<ui-table-row
+								v-if="row.getIsExpanded() && $slots.expanded && !row.subRows.length"
+								:key="`${row.id}-expanded`"
+								class="dtx-expanded-row"
+							>
+								<ui-table-cell :colspan="row.getVisibleCells().length">
+									<slot name="expanded" :row="row.original" />
+								</ui-table-cell>
+							</ui-table-row>
+						</template>
+					</template>
+					<template v-else>
+						<ui-table-row>
+							<ui-table-cell :colspan="table.getVisibleLeafColumns().length" class="h-24 text-center text-muted-foreground">
+								<slot name="empty">{{ t('common.noResults') }}</slot>
+							</ui-table-cell>
+						</ui-table-row>
+					</template>
+				</ui-table-body>
+			</ui-table>
+		</div>
+
+		<data-table-pagination
+			:table="table"
+			:page-sizes="pageSizes"
+			:show-page-input="showPageInput"
+		/>
+	</div>
+</template>
+
+<style lang="sass" scoped>
+.dtx-root
+	display: flex
+	flex-direction: column
+	gap: 0.75rem
+	min-height: 0
+
+.dtx-wrapper
+	border: 1px solid hsl(var(--border))
+	border-radius: 0.5rem
+	overflow: auto
+	flex: 1
+	min-height: 0
+
+	&--sticky :deep(thead th)
+		position: sticky
+		top: 0
+		z-index: 2
+		background: hsl(var(--background))
+
+:deep(table).dtx-table--fixed
+	table-layout: fixed
+	width: max-content
+	min-width: 100%
+
+.dtx-row--selected
+	background: hsl(var(--accent))
+
+.dtx-expand-btn
+	display: inline-flex
+	align-items: center
+	justify-content: center
+	width: 20px
+	height: 20px
+	border: none
+	background: transparent
+	color: hsl(var(--muted-foreground))
+	cursor: pointer
+	border-radius: 4px
+
+	&:hover:not(:disabled)
+		background: hsl(var(--accent))
+		color: hsl(var(--foreground))
+
+	&:disabled
+		opacity: 0.3
+		cursor: default
+
+.dtx-expanded-row :deep(td)
+	background: hsl(var(--muted) / 0.3)
+
+.dtx--density-compact :deep(td), .dtx--density-compact :deep(th)
+	padding-top: 4px
+	padding-bottom: 4px
+	font-size: 0.8125rem
+
+.dtx--density-normal :deep(td), .dtx--density-normal :deep(th)
+	padding-top: 8px
+	padding-bottom: 8px
+
+.dtx--density-comfortable :deep(td), .dtx--density-comfortable :deep(th)
+	padding-top: 12px
+	padding-bottom: 12px
+
+.dtx-header-draggable
+	display: flex
+	align-items: center
+	gap: 4px
+
+.dtx-drag-handle
+	color: hsl(var(--muted-foreground))
+	opacity: 0
+	cursor: grab
+	flex-shrink: 0
+
+:deep(th):hover .dtx-drag-handle
+	opacity: 0.6
+</style>

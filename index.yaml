@@ -1,0 +1,124 @@
+version: 1
+domain: nuxt-express-stack
+description: Patrones estandarizados para proyectos Nuxt+Express con Prisma + MySQL
+sections:
+  - id: "01"
+    title: Monorepo
+    leaves:
+      - id: "01-01"
+        label: Turbo vs Concurrently
+        file: 01-monorepo/README.md
+      - id: "01-02"
+        label: Configuración Turbo
+        file: 01-monorepo/turbo-setup.md
+      - id: "01-03"
+        label: Concurrently para 2 apps
+        file: 01-monorepo/concurrently-setup.md
+      - id: "01-04"
+        label: Yarn Berry
+        file: 01-monorepo/package-manager.md
+      - id: "01-05"
+        label: Scripts convention
+        file: 01-monorepo/scripts-convention.md
+  - id: "02"
+    title: Express API
+    leaves:
+      - id: "02-01"
+        label: Scaffold de API Express 5
+        file: 02-express-api/README.md
+      - id: "02-02"
+        label: Cadena de middlewares
+        file: 02-express-api/app-structure.md
+      - id: "02-03"
+        label: JWT Auth
+        file: 02-express-api/auth.md
+      - id: "02-04"
+        label: Error handling
+        file: 02-express-api/error-handling.md
+      - id: "02-05"
+        label: Validación con Zod
+        file: 02-express-api/validation.md
+      - id: "02-06"
+        label: Config
+        file: 02-express-api/config.md
+      - id: "02-07"
+        label: Logging
+        file: 02-express-api/logging.md
+      - id: "02-08"
+        label: Background jobs
+        file: 02-express-api/background-jobs.md
+      - id: "02-09"
+        label: Rate limiting
+        file: 02-express-api/rate-limiting.md
+      - id: "02-10"
+        label: Paginación
+        file: 02-express-api/pagination.md
+      - id: "02-11"
+        label: Encryption
+        file: 02-express-api/encryption.md
+      - id: "02-12"
+        label: File storage (S3)
+        file: 02-express-api/file-storage.md
+      - id: "02-13"
+        label: Event Emitter
+        file: 02-express-api/events.md
+      - id: "02-14"
+        label: WebSocket
+        file: 02-express-api/websocket.md
+  - id: "03"
+    title: Nuxt Dashboard
+    leaves:
+      - id: "03-01"
+        label: Nuxt Config
+        file: 03-nuxt/nuxt-config.md
+      - id: "03-02"
+        label: Auth Flow
+        file: 03-nuxt/auth-flow.md
+      - id: "03-03"
+        label: State Management
+        file: 03-nuxt/state-management.md
+      - id: "03-04"
+        label: Layouts & Pages
+        file: 03-nuxt/layouts-pages.md
+      - id: "03-05"
+        label: Composables Pattern
+        file: 03-nuxt/composables-pattern.md
+      - id: "03-06"
+        label: shadcn-vue
+        file: 03-nuxt/shadcn-vue.md
+  - id: "04"
+    title: Prisma + MySQL
+    leaves:
+      - id: "04-01"
+        label: Setup
+        file: 04-prisma/README.md
+      - id: "04-02"
+        label: Schema Patterns
+        file: 04-prisma/schema-patterns.md
+      - id: "04-03"
+        label: Migrations
+        file: 04-prisma/migrations.md
+      - id: "04-04"
+        label: Seed
+        file: 04-prisma/seed.md
+      - id: "04-05"
+        label: PrismaClient Singleton
+        file: 04-prisma/prisma-client.md
+      - id: "04-06"
+        label: Prisma Middleware
+        file: 04-prisma/prisma-middleware.md
+  - id: "05"
+    title: Shared Packages
+    file: 05-shared-packages/README.md
+  - id: "06"
+    title: Testing
+    file: 06-testing/README.md
+  - id: "07"
+    title: Deployment
+    file: 07-deployment/README.md
+  - id: "08"
+    title: Vue Components
+    leaves:
+      - id: "08-01"
+        label: DataTableX
+        file: 08-vue-components/datatable-x/README.md
