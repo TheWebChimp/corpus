@@ -65,6 +65,27 @@ sections:
       - id: "02-14"
         label: WebSocket
         file: 02-express-api/websocket.md
+      - id: "02-15"
+        label: Server Lifecycle
+        file: 02-express-api/server-lifecycle.md
+      - id: "02-16"
+        label: State Machine
+        file: 02-express-api/state-machine.md
+      - id: "02-17"
+        label: Outbound Idempotency
+        file: 02-express-api/idempotency.md
+      - id: "02-18"
+        label: Hybrid Search
+        file: 02-express-api/hybrid-search.md
+      - id: "02-19"
+        label: Multi-Channel Notifications
+        file: 02-express-api/multi-channel-notifications.md
+      - id: "02-20"
+        label: Integration Provider Registry
+        file: 02-express-api/integration-provider-registry.md
+      - id: "02-21"
+        label: Side Effect Discipline
+        file: 02-express-api/side-effect-discipline.md
   - id: "03"
     title: Nuxt Dashboard
     leaves:
@@ -86,6 +107,21 @@ sections:
       - id: "03-06"
         label: shadcn-vue
         file: 03-nuxt/shadcn-vue.md
+      - id: "03-07"
+        label: API Proxy
+        file: 03-nuxt/api-proxy.md
+      - id: "03-08"
+        label: SSE Real-Time
+        file: 03-nuxt/sse-realtime.md
+      - id: "03-09"
+        label: Date Handling
+        file: 03-nuxt/date-handling.md
+      - id: "03-10"
+        label: Optimistic UI
+        file: 03-nuxt/optimistic-ui.md
+      - id: "03-11"
+        label: Serial Queue
+        file: 03-nuxt/serial-queue.md
   - id: "04"
     title: Prisma + MySQL
     leaves:
@@ -107,12 +143,33 @@ sections:
       - id: "04-06"
         label: Prisma Middleware
         file: 04-prisma/prisma-middleware.md
+      - id: "04-07"
+        label: Soft Delete Mangling
+        file: 04-prisma/soft-delete-mangling.md
+      - id: "04-08"
+        label: Estado Derivado desde Timestamps
+        file: 04-prisma/derived-state.md
   - id: "05"
     title: Shared Packages
     file: 05-shared-packages/README.md
   - id: "06"
     title: Testing
-    file: 06-testing/README.md
+    leaves:
+      - id: "06-01"
+        label: Overview
+        file: 06-testing/README.md
+      - id: "06-02"
+        label: Production DB Safety
+        file: 06-testing/safety.md
+      - id: "06-03"
+        label: Supertest Patterns
+        file: 06-testing/supertest-patterns.md
+      - id: "06-04"
+        label: Vitest Config
+        file: 06-testing/vitest-config.md
+      - id: "06-05"
+        label: Integration Test Safety
+        file: 06-testing/integration-safety.md
   - id: "07"
     title: Deployment
     file: 07-deployment/README.md

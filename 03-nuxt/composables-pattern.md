@@ -143,3 +143,75 @@ export function useAuth() {
   return { token, refreshToken, user, login, logout, hasRole }
 }
 ```
+
+## Separación lib/ vs composables/
+
+### Regla
+
+- **`lib/`**: funciones puras, sin Vue reactivity, sin Nuxt, sin fetch.
+- **`composables/`**: wrappers con estado reactivo que usan `useState`, `ref`, `computed`, `useApi`, etc.
+
+### lib/ — lógica pura, testeable sin Vue
+
+```js
+// lib/home-filters.js
+import { dueDateDayIndex, dayIndexFromKey } from '../utils/date.js';
+
+export function isOverdue(task, today) {
+  const dueIndex = dueDateDayIndex(task.dueDate);
+  if (dueIndex === null) return false;
+  return dueIndex < dayIndexFromKey(today);
+}
+
+export function isDueSoon(task, today) {
+  const diff = dueIndex - dayIndexFromKey(today);
+  return diff >= 0 && diff <= 3;
+}
+
+export function filterByDue(tasks, bucket, today) { ... }
+```
+
+Sin imports de Vue, sin `ref()`, sin `computed()`. `today` se recibe como parámetro — los tests no dependen del día real.
+
+### composables/ — envuelven lib con estado reactivo
+
+```js
+// composables/useHomeFilters.js
+import { isOverdue, isDueSoon, filterByDue } from '../lib/home-filters.js';
+
+export function useHomeFilters() {
+  const tasks = ref([]);
+  const today = ref('');
+
+  const overdueTasks = computed(() => tasks.value.filter((t) => isOverdue(t, today.value)));
+  const dueSoonTasks = computed(() => tasks.value.filter((t) => isDueSoon(t, today.value)));
+
+  function applyBucketFilter(bucket) {
+    return filterByDue(tasks.value, bucket, today.value);
+  }
+
+  return { tasks, today, overdueTasks, dueSoonTasks, applyBucketFilter };
+}
+```
+
+### Por qué
+
+- **Testeabilidad**: `lib/` se testea con `node --test` o Vitest sin montar Vue. 27 módulos en lib/ con tests unitarios puros.
+- **Separación de concerns**: la lógica de filtrado no sabe qué es un `ref` ni cómo se llama la API.
+- **Composición**: un composable puede usar múltiples funciones de lib/ y combinarlas reactivamente.
+- **Reutilización sin Vue**: si otro consumidor (WebSocket, service worker) necesita la misma lógica, importa desde lib/.
+
+### Estructura del proyecto
+
+```
+app/
+  lib/          27 módulos (home-filters, reactions, tiptap-content, etc.)
+    home-filters.js
+    home-filters.test.js
+  composables/  30 módulos
+    useHomeFilters.js
+    useTasks.js
+    useScarlett.js
+```
+
+Las funciones de lib/ son puras y exportan funciones. Los composables son factories que retornan objetos con estado reactivo.
