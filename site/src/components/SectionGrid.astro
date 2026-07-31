@@ -1,0 +1,26 @@
+---
+import { getCatalog } from '../lib/catalog.mjs'
+import PatternCard from './PatternCard.astro'
+const { sections } = getCatalog()
+---
+
+{
+  sections.map((section) => (
+    <section class="mb-16">
+      <div class="mb-6 flex items-baseline gap-4">
+        <span class="font-display text-3xl font-bold text-white">{section.title}</span>
+        <span class="font-mono text-sm text-gray-500">{section.leaves.length} patrones</span>
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {section.leaves.map((leaf) => (
+          <PatternCard
+            sectionId={section.id}
+            id={leaf.id}
+            label={leaf.label}
+            file={leaf.file}
+          />
+        ))}
+      </div>
+    </section>
+  ))
+}

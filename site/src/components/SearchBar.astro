@@ -1,0 +1,21 @@
+<div class="relative mx-auto max-w-xl">
+  <input
+    id="pattern-search"
+    type="search"
+    placeholder="Buscar patrón… (ej. auth, prisma, testing)"
+    class="glass w-full rounded-full px-6 py-3 pl-12 text-sm text-white placeholder-gray-500 outline-none focus:border-nebula-400/50"
+  />
+  <span class="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-gray-500">⌕</span>
+</div>
+
+<script>
+  const input = document.getElementById('pattern-search')
+  input.addEventListener('input', () => {
+    const q = input.value.toLowerCase().trim()
+    const cards = document.querySelectorAll('[data-searchable]')
+    for (const card of cards) {
+      const haystack = (card.getAttribute('data-search') ?? '').toLowerCase()
+      card.style.display = haystack.includes(q) ? '' : 'none'
+    }
+  })
+</script>

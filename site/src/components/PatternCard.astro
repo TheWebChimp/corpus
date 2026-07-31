@@ -1,0 +1,25 @@
+---
+import { slugify } from '../lib/catalog.mjs'
+interface Props {
+  sectionId: string
+  id: string
+  label: string
+  file: string
+}
+const { sectionId, id, label, file } = Astro.props
+const href = `/corpus/${sectionId}/${slugify(label)}`
+---
+
+<a
+  href={href}
+  data-searchable
+  data-search={`${id} ${label} ${file}`}
+  class="glass group block rounded-xl p-5 transition duration-200 hover:-translate-y-0.5 hover:border-nebula-400/40"
+>
+  <div class="flex items-center justify-between">
+    <span class="font-mono text-xs text-gray-500">{id}</span>
+    <span class="text-nebula-400 opacity-0 transition group-hover:opacity-100">→</span>
+  </div>
+  <h3 class="mt-2 font-display font-semibold text-white group-hover:text-nebula-400">{label}</h3>
+  <p class="mt-1 truncate font-mono text-xs text-gray-500">{file}</p>
+</a>
