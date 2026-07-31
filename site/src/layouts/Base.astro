@@ -1,4 +1,6 @@
 ---
+import '../styles/global.css'
+
 interface Props {
   title: string
   description?: string
@@ -25,7 +27,6 @@ const desc = description ?? 'Corpus de patrones Nuxt+Express — catálogo y gu�
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github-dark.min.css"
     />
-    <link rel="stylesheet" href="/corpus/styles/global.css" />
   </head>
   <body class="min-h-screen antialiased">
     <nav class="fixed top-0 z-50 w-full border-b border-white/10 bg-space-900/70 backdrop-blur-md">
