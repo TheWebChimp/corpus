@@ -1,0 +1,56 @@
+---
+interface Props {
+  title: string
+  description?: string
+}
+const { title, description } = Astro.props
+const desc = description ?? 'Corpus de patrones Nuxt+Express — catálogo y guía de uso'
+---
+
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={desc} />
+    <title>{title} · Corpus</title>
+    <link rel="icon" type="image/svg+xml" href="/corpus/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github-dark.min.css"
+    />
+    <link rel="stylesheet" href="/corpus/styles/global.css" />
+  </head>
+  <body class="min-h-screen antialiased">
+    <nav class="fixed top-0 z-50 w-full border-b border-white/10 bg-space-900/70 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <a href="/corpus/" class="font-display text-lg font-bold tracking-tight text-white">
+          <span class="text-nebula-400">✦</span> Corpus
+        </a>
+        <div class="flex items-center gap-6 text-sm text-gray-300">
+          <a href="/corpus/" class="hover:text-white">Catálogo</a>
+          <a href="/corpus/guia" class="hover:text-white">Guía</a>
+          <a href="/corpus/sobre" class="hover:text-white">Sobre</a>
+        </div>
+      </div>
+    </nav>
+    <main class="pt-16">
+      <slot />
+    </main>
+    <footer class="border-t border-white/10 py-10">
+      <div class="mx-auto max-w-6xl px-6 text-center text-sm text-gray-500">
+        <p>Corpus de patrones Nuxt+Express — extraído de Scarlett, Jom, Centurion y SirDashboard</p>
+        <a
+          href="https://github.com/TheWebChimp/corpus"
+          class="mt-2 inline-block text-cosmic-400 hover:underline"
+        >github.com/TheWebChimp/corpus</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", "system-ui", sans-serif;
+  --font-body: "Inter", "system-ui", sans-serif;
+  --color-space-950: #07040f;
+  --color-space-900: #0b0716;
+  --color-space-800: #0d1226;
+  --color-space-700: #1a1440;
+  --color-nebula-400: #a78bfa;
+  --color-nebula-500: #8b5cf6;
+  --color-cosmic-400: #22d3ee;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-space-900);
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(139, 92, 246, 0.18), transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(34, 211, 238, 0.10), transparent 55%),
+    radial-gradient(2px 2px at 10% 30%, rgba(255,255,255,0.35), transparent),
+    radial-gradient(1px 1px at 22% 65%, rgba(255,255,255,0.25), transparent),
+    radial-gradient(1.5px 1.5px at 40% 15%, rgba(255,255,255,0.2), transparent),
+    radial-gradient(1px 1px at 60% 45%, rgba(255,255,255,0.25), transparent),
+    radial-gradient(2px 2px at 75% 25%, rgba(255,255,255,0.18), transparent),
+    radial-gradient(1px 1px at 85% 70%, rgba(255,255,255,0.22), transparent),
+    radial-gradient(1.5px 1.5px at 30% 85%, rgba(255,255,255,0.15), transparent);
+  background-attachment: fixed;
+  color: #e5e7eb;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+pre {
+  background: rgba(7, 4, 15, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+code {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.markdown-body h1, .markdown-body h2, .markdown-body h3 {
+  font-family: var(--font-display);
+  color: #f3f4f6;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+}
+
+.markdown-body h1 { font-size: 1.875rem; }
+.markdown-body h2 { font-size: 1.4rem; }
+.markdown-body h3 { font-size: 1.15rem; }
+
+.markdown-body p, .markdown-body li {
+  color: #c7cbd4;
+  line-height: 1.75;
+  margin-bottom: 0.75rem;
+}
+
+.markdown-body a {
+  color: var(--color-cosmic-400);
+  text-decoration: underline;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.875rem;
+}
+
+.markdown-body th, .markdown-body td {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.markdown-body th { background: rgba(255, 255, 255, 0.05); }
