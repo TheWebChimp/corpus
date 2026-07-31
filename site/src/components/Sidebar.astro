@@ -1,0 +1,36 @@
+---
+import { getCatalog, slugify } from '../lib/catalog.mjs'
+interface Props {
+  currentSectionId?: string
+  currentSlug?: string
+}
+const { currentSectionId, currentSlug } = Astro.props
+const { sections } = getCatalog()
+---
+
+<aside class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2">
+  {sections.map((s) => (
+    <div class="mb-4">
+      <p class="mb-1 font-display text-xs font-semibold uppercase tracking-wider text-gray-500">{s.title}</p>
+      <ul class="space-y-0.5">
+        {s.leaves.map((l) => {
+          const slug = slugify(l.label)
+          const isCurrent = s.id === currentSectionId && slug === currentSlug
+          return (
+            <li>
+              <a
+                href={`/corpus/${s.id}/${slug}`}
+                class:list={[
+                  'block rounded px-2 py-1 text-sm',
+                  isCurrent
+                    ? 'bg-nebula-500/20 font-semibold text-nebula-400'
+                    : 'text-gray-400 hover:text-white',
+                ]}
+              >{l.label}</a>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  ))}
+</aside>
