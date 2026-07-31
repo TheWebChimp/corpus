@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro'
+import { getCatalog } from '../lib/catalog.mjs'
+const { stats } = getCatalog()
+const projects = [
+  { name: 'Scarlett', desc: 'App de tareas/proyectos con API Express + dashboard Nuxt' },
+  { name: 'Jom', desc: 'Dashboard Nuxt con auth JWT robusta' },
+  { name: 'Centurion', desc: 'CRM inmobiliario multi-tenant (franquicias)' },
+  { name: 'SirDashboard', desc: 'Panel inmobiliario con IA, sincronización y artifacts' },
+]
+---
+
+<Base title="Sobre el corpus">
+  <div class="mx-auto max-w-3xl px-6 py-16">
+    <h1 class="font-display text-4xl font-bold text-white">Sobre el corpus</h1>
+    <p class="mt-4 text-gray-400">
+      Una base de conocimiento de patrones estandarizados para proyectos Nuxt+Express con Prisma + MySQL,
+      extraída de código real que ya corre en producción.
+    </p>
+    <h2 class="mt-12 font-display text-2xl font-bold text-white">Proyectos de origen</h2>
+    <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {projects.map((p) => (
+        <div class="glass rounded-xl p-5">
+          <h3 class="font-display font-semibold text-white">{p.name}</h3>
+          <p class="mt-1 text-sm text-gray-400">{p.desc}</p>
+        </div>
+      ))}
+    </div>
+    <h2 class="mt-12 font-display text-2xl font-bold text-white">Filosofía</h2>
+    <ul class="mt-4 list-disc space-y-2 pl-5 text-gray-400">
+      <li>Solo patrones <strong class="text-white">reutilizables</strong> — nada de dominio-específico sin valor</li>
+      <li><strong class="text-white">Código real</strong> de producción, no ejemplos inventados</li>
+      <li>Comparación de <strong class="text-white">variantes</strong> entre proyectos + una recomendación</li>
+      <li><strong class="text-white">{stats.patterns} patrones</strong> en {stats.sections} secciones</li>
+    </ul>
+  </div>
+</Base>
