@@ -107,6 +107,9 @@ sections:
       - id: "02-28"
         label: Settings Fallback Chain
         file: 02-express-api/settings-fallback-chain.md
+      - id: "02-29"
+        label: Password Recovery
+        file: 02-express-api/password-recovery.md
   - id: "03"
     title: Nuxt Dashboard
     leaves:
@@ -218,3 +221,12 @@ sections:
       - id: "08-01"
         label: DataTableX
         file: 08-vue-components/datatable-x/README.md
+      - id: "08-02"
+        label: PasswordField
+        file: 08-vue-components/password-field/README.md
+      - id: "08-03"
+        label: RememberedUserCard
+        file: 08-vue-components/remembered-user-card/README.md
+      - id: "08-04"
+        label: RecoverPassword
+        file: 08-vue-components/recover-password/README.md

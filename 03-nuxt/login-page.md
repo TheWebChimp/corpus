@@ -4,6 +4,13 @@
 
 Una sola implementación de `pages/login.vue` para dashboard Nuxt: header centrado (logo + welcome + tagline), flujo de **usuario recurrente** que recuerda el último login y reduce el login a "tipear la contraseña", manejo de errores por status HTTP y submit con estado de loading. Usa `definePageMeta({ layout: 'auth' })` con el layout público centrado.
 
+Componé dos componentes ya estandarizados en vez de repetir su código:
+
+| Componente | Patrón |
+|-----------|--------|
+| `<PasswordField>` (campo con toggle mostrar/ocultar + `focus()`) | [08-02 — PasswordField](../08-vue-components/password-field/README.md) |
+| `<RememberedUserCard>` (tarjeta del usuario recordado + hidden input para autofill) | [08-03 — RememberedUserCard](../08-vue-components/remembered-user-card/README.md) |
+
 ```vue
 <!-- pages/login.vue -->
 <template>
@@ -19,17 +26,7 @@ Una sola implementación de `pages/login.vue` para dashboard Nuxt: header centra
 				{{ errorMessage }}
 			</div>
 
-			<div v-if="rememberedUser" class="remembered-card">
-				<div class="remembered-avatar">
-					<img v-if="rememberedUser.avatarUrl" :src="rememberedUser.avatarUrl" :alt="rememberedUser.email" />
-					<span v-else class="remembered-avatar-initial">{{ initial(rememberedUser.email) }}</span>
-				</div>
-				<div class="remembered-info">
-					<span class="remembered-name">{{ rememberedUser.name || rememberedUser.email }}</span>
-					<span v-if="rememberedUser.name" class="remembered-email">{{ rememberedUser.email }}</span>
-				</div>
-				<input type="email" :value="rememberedUser.email" autocomplete="username" hidden readonly />
-			</div>
+			<RememberedUserCard v-if="rememberedUser" :user="rememberedUser" />
 
 			<div v-else class="form-field">
 				<label for="email">Email</label>
@@ -45,21 +42,13 @@ Una sola implementación de `pages/login.vue` para dashboard Nuxt: header centra
 
 			<div class="form-field">
 				<label for="password">Contraseña</label>
-				<div class="password-wrapper">
-					<input
-						id="password"
-						ref="passwordInput"
-						v-model="password"
-						:type="showPassword ? 'text' : 'password'"
-						autocomplete="current-password"
-						placeholder="Tu contraseña"
-						required
-					/>
-					<button type="button" class="password-toggle" tabindex="-1" @click="showPassword = !showPassword">
-						<EyeOff v-if="showPassword" :size="16" />
-						<Eye v-else :size="16" />
-					</button>
-				</div>
+				<PasswordField
+					ref="passwordField"
+					v-model="password"
+					placeholder="Tu contraseña"
+					autocomplete="current-password"
+					required
+				/>
 			</div>
 
 			<button type="submit" class="submit-btn" :disabled="submitting">
@@ -74,9 +63,11 @@ Una sola implementación de `pages/login.vue` para dashboard Nuxt: header centra
 </template>
 
 <script setup>
-	import { ref, nextTick, onMounted } from 'vue'
-	import { Eye, EyeOff, UserX } from 'lucide-vue-next'
+	import { ref, onMounted } from 'vue'
+	import { UserX } from 'lucide-vue-next'
 	import { useAuth } from '~/composables/useAuth'
+	import PasswordField from '~/components/auth/PasswordField.vue'
+	import RememberedUserCard from '~/components/auth/RememberedUserCard.vue'
 
 	definePageMeta({ layout: 'auth' })
 
@@ -84,21 +75,13 @@ Una sola implementación de `pages/login.vue` para dashboard Nuxt: header centra
 
 	const email = ref('')
 	const password = ref('')
-	const showPassword = ref(false)
 	const submitting = ref(false)
 	const errorMessage = ref('')
-	const passwordInput = ref(null)
+	const passwordField = ref(null)
 	const rememberedUser = ref(null)
 
-	function initial(s) {
-		return (s || '?').trim().charAt(0).toUpperCase()
-	}
-
 	async function focusPassword() {
-		await nextTick()
-		const node = passwordInput.value?.$el || passwordInput.value
-		const inputEl = node?.querySelector?.('input') || node
-		inputEl?.focus?.()
+		await passwordField.value?.focus()
 	}
 
 	onMounted(async () => {
@@ -190,90 +173,6 @@ Una sola implementación de `pages/login.vue` para dashboard Nuxt: header centra
 		color: hsl(var(--destructive));
 		background: hsl(var(--destructive) / 0.1);
 		border: 1px solid hsl(var(--destructive) / 0.3);
-	}
-
-	.password-wrapper {
-		position: relative;
-	}
-
-	.password-wrapper input {
-		padding-right: 2.5rem;
-	}
-
-	.password-toggle {
-		position: absolute;
-		right: 0.625rem;
-		top: 50%;
-		transform: translateY(-50%);
-		background: none;
-		border: none;
-		padding: 0;
-		cursor: pointer;
-		color: hsl(var(--muted-foreground));
-		display: flex;
-		align-items: center;
-	}
-
-	.password-toggle:hover {
-		color: hsl(var(--foreground));
-	}
-
-	.remembered-card {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		padding: 12px 14px;
-		border-radius: 12px;
-		background: hsl(var(--muted) / 0.6);
-		border: 1px solid hsl(var(--border));
-	}
-
-	.remembered-avatar {
-		width: 44px;
-		height: 44px;
-		border-radius: 50%;
-		overflow: hidden;
-		flex: none;
-		background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.6));
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		color: hsl(var(--primary-foreground));
-		font-weight: 600;
-	}
-
-	.remembered-avatar img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.remembered-avatar-initial {
-		text-transform: uppercase;
-	}
-
-	.remembered-info {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-		flex: 1;
-	}
-
-	.remembered-name {
-		font-weight: 600;
-		font-size: 0.95rem;
-		color: hsl(var(--foreground));
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.remembered-email {
-		font-size: 0.75rem;
-		color: hsl(var(--muted-foreground));
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 
 	.not-me-btn {
@@ -370,3 +269,4 @@ if (destinations.length > 1) {
 - El flujo de usuario recurrente solo aporta si el último login se puede persistir de forma segura (nunca guardar el password)
 - La extensión multi-tenant **solo** si hay identidad unificada (varios workspaces/roles por cuenta)
 - **No usarlo** para single-tenant donde no interesa el "remember me" — en ese caso basta el form básico (header + email + password + submit)
+- Para el link "¿Olvidaste tu contraseña?" y el flujo de recovery, usá [08-04 — RecoverPassword](../08-vue-components/recover-password/README.md) + el backend de [02-29 — Password Recovery](../02-express-api/password-recovery.md)
