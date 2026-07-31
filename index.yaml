@@ -149,6 +149,9 @@ sections:
       - id: "03-13"
         label: Country-Aware Labels
         file: 03-nuxt/country-aware-labels.md
+      - id: "03-14"
+        label: Login Page
+        file: 03-nuxt/login-page.md
   - id: "04"
     title: Prisma + MySQL
     leaves:
