@@ -1,39 +1,9 @@
-<script setup>
-import { computed } from 'vue';
-import { VueDraggable } from 'vue-draggable-plus';
-import { Columns3, GripVertical } from 'lucide-vue-next';
-import { SPECIAL_COL_IDS } from './lib/column-model.js';
-
-const props = defineProps({
-	table: { type: Object, required: true },
-	reorderable: { type: Boolean, default: false },
-});
-const { t } = useI18n();
-
-const orderedColumns = computed(() =>
-	props.table.getAllLeafColumns().filter(c => !SPECIAL_COL_IDS.includes(c.id) && c.getCanHide()),
-);
-
-const dragList = computed({
-	get() { return orderedColumns.value.map(c => c.id); },
-	set(ids) {
-		const specials = props.table.getAllLeafColumns().map(c => c.id).filter(id => SPECIAL_COL_IDS.includes(id));
-		props.table.setColumnOrder([...specials, ...ids]);
-	},
-});
-
-function labelFor(col) {
-	const h = col.columnDef.header;
-	return typeof h === 'string' ? h : col.id;
-}
-</script>
-
 <template>
 	<ui-dropdown-menu>
 		<ui-dropdown-menu-trigger as-child>
 			<ui-button variant="outline" size="sm" class="h-8 gap-1">
 				<columns3 :size="14" />
-				<span class="hidden sm:inline">{{ t('dataTable.columns') }}</span>
+				<span class="hidden sm:inline">Columnas</span>
 			</ui-button>
 		</ui-dropdown-menu-trigger>
 		<ui-dropdown-menu-content align="end" class="w-56">
@@ -70,32 +40,69 @@ function labelFor(col) {
 	</ui-dropdown-menu>
 </template>
 
-<style lang="sass" scoped>
-.dtx-col-list
-	display: flex
-	flex-direction: column
-	gap: 2px
-	padding: 4px
+<script setup>
+import { computed } from 'vue';
+import { VueDraggable } from 'vue-draggable-plus';
+import { Columns3, GripVertical } from 'lucide-vue-next';
+import { SPECIAL_COL_IDS, columnLabel, mergeSubsetOrder } from './lib/column-model.js';
 
-.dtx-col-row
-	display: flex
-	align-items: center
-	gap: 6px
-	padding: 4px 6px
-	border-radius: 6px
+const props = defineProps({
+	table: { type: Object, required: true },
+	reorderable: { type: Boolean, default: false },
+});
 
-	&:hover
-		background: hsl(var(--accent))
+// Columnas ordenadas, no especiales y ocultables para la lista.
+const orderedColumns = computed(() =>
+	props.table.getAllLeafColumns().filter(c => !SPECIAL_COL_IDS.includes(c.id) && c.getCanHide()),
+);
 
-.dtx-col-grip
-	color: hsl(var(--muted-foreground))
-	cursor: grab
+// Modelo local para reordenar arrastrando; se escribe de vuelta a columnOrder.
+const dragList = computed({
+	get() { return orderedColumns.value.map(c => c.id); },
+	set(ids) {
+		// Especiales al frente; las no ocultables (p. ej. acciones) conservan su lugar.
+		const allIds = props.table.getAllLeafColumns().map(c => c.id);
+		const specials = allIds.filter(id => SPECIAL_COL_IDS.includes(id));
+		const users = allIds.filter(id => !SPECIAL_COL_IDS.includes(id));
+		props.table.setColumnOrder([ ...specials, ...mergeSubsetOrder(users, ids) ]);
+	},
+});
 
-.dtx-col-label
-	display: flex
-	align-items: center
-	gap: 8px
-	font-size: 0.8125rem
-	cursor: pointer
-	flex: 1
+// Si el header es una función, sin esto el gestor mostraba el id crudo.
+const labelFor = columnLabel;
+</script>
+
+<style scoped>
+.dtx-col-list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 4px;
+}
+
+.dtx-col-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 6px;
+	border-radius: 6px;
+}
+
+.dtx-col-row:hover {
+	background: hsl(var(--accent));
+}
+
+.dtx-col-grip {
+	color: hsl(var(--muted-foreground));
+	cursor: grab;
+}
+
+.dtx-col-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 0.8125rem;
+	cursor: pointer;
+	flex: 1;
+}
 </style>

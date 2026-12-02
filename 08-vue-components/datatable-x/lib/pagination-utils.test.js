@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { getPageNumbers, clampPageInput, getShowingRange } from '../lib/pagination-utils.js';
+import { getPageNumbers, clampPageInput, getShowingRange } from './pagination-utils.js';
 
 describe('getPageNumbers', () => {
 	test('lists all pages when count <= 7', () => {

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { serializePrefs, deserializePrefs, PREFS_VERSION } from '../lib/prefs.js';
+import { serializePrefs, deserializePrefs, PREFS_VERSION } from './prefs.js';
 
 const valid = ['name', 'status', 'owner'];
 

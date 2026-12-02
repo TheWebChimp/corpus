@@ -1,3 +1,4 @@
+// useDataTableX.js
 import { ref, computed, watch } from 'vue';
 import {
 	getCoreRowModel,
@@ -24,6 +25,7 @@ export function useDataTableX(props, emit) {
 	const prefs = useDataTablePrefs(props.storageKey, validColumnIds);
 	const initial = prefs.loadInitial();
 
+	// State refs (hydrated from prefs where available)
 	const rowSelection = ref({});
 	const sorting = ref([]);
 	const globalFilter = ref('');
@@ -44,6 +46,7 @@ export function useDataTableX(props, emit) {
 			pageSize: pagination.value.pageSize,
 		};
 	}
+	// Persist whenever any persisted slice changes.
 	watch([columnOrder, columnVisibility, columnSizing, density, () => pagination.value.pageSize],
 		() => prefs.persist(snapshot()), { deep: true });
 

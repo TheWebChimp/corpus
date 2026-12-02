@@ -1,20 +1,7 @@
-<script setup>
-import DataTableDensity from './DataTableDensity.vue';
-import DataTableColumnManager from './DataTableColumnManager.vue';
-
-defineProps({
-	table: { type: Object, required: true },
-	density: { type: String, required: true },
-	showDensity: { type: Boolean, default: false },
-	columnManager: { type: Boolean, default: false },
-	reorderable: { type: Boolean, default: false },
-});
-const emit = defineEmits(['density-change']);
-</script>
-
 <template>
 	<div class="dtx-toolbar">
 		<div class="dtx-toolbar-left">
+			<slot name="search" :table="table" />
 			<slot name="toolbar-left" :table="table" />
 			<slot name="filters" :table="table" />
 		</div>
@@ -27,18 +14,40 @@ const emit = defineEmits(['density-change']);
 	</div>
 </template>
 
-<style lang="sass" scoped>
-.dtx-toolbar
-	display: flex
-	align-items: center
-	gap: 0.5rem
-	flex-wrap: wrap
+<script setup>
+import DataTableDensity from './DataTableDensity.vue';
+import DataTableColumnManager from './DataTableColumnManager.vue';
 
-.dtx-toolbar-left, .dtx-toolbar-right
-	display: flex
-	align-items: center
-	gap: 0.5rem
+defineProps({
+	table: { type: Object, required: true },
+	density: { type: String, required: true },
+	showDensity: { type: Boolean, default: false },
+	columnManager: { type: Boolean, default: false },
+	reorderable: { type: Boolean, default: false },
+});
+const emit = defineEmits([ 'density-change' ]);
+</script>
 
-.dtx-toolbar-right
-	margin-left: auto
+<style scoped>
+.dtx-toolbar {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+.dtx-toolbar-left,
+.dtx-toolbar-right {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.dtx-toolbar-left {
+	flex-wrap: wrap;
+}
+
+.dtx-toolbar-right {
+	margin-left: auto;
+}
 </style>
