@@ -123,7 +123,9 @@ lo trae; conviene leer el estado inicial con `ref` al componente
 | `get-row-id` | `Function` | `null` | `(row) => id` estable (selección entre páginas). |
 | `get-sub-rows` | `Function` | `null` | `(row) => row.children` para sub-filas; activa la columna de expandir. |
 | `selectable` | `Boolean` | `false` | Columna de checkboxes (página actual en el header). |
-| `sticky-header` | `Boolean` | `true` | Header pegado al tope del scroll de la página (`.app-content`). |
+| `fill` | `Boolean` | `true` | Ocupa el alto que queda del scroller de la app (`.app-content`) y scrollea el cuerpo de la tabla (toolbar y paginación siempre visibles). En mobile (<768px) se apaga. `false` para tablas secundarias en cards o con contenido debajo. |
+| `fill-min-height` | `Number` | `360` | Alto mínimo en px con `fill`. |
+| `sticky-header` | `Boolean` | `true` | Header pegado arriba (dentro del scroll de la tabla con `fill`; sin `fill`, contra `.app-content`). |
 | `density` | `String` | `'normal'` | `compact` \| `normal` \| `comfortable` (valor inicial). |
 | `show-density` | `Boolean` | `false` | Selector de densidad en el toolbar. |
 | `column-manager` | `Boolean` | `false` | Menú "Columnas" para ocultar/mostrar. |
@@ -202,11 +204,12 @@ lo trae; conviene leer el estado inicial con `ref` al componente
 - Estilos en CSS scoped con tokens shadcn como tripletas HSL (`hsl(var(--border))`). Si el
   proyecto define los tokens como colores completos (Tailwind 4 con `oklch`), quitar el `hsl()`.
 - Spinner: `Loader2` de lucide con `animate-spin`.
-- **Sin contenedor de scroll propio**: la tabla crece con la página y scrollea el contenedor
-  de la app. El header sticky se resuelve contra ese scroller; el wrapper usa
-  `overflow: clip` (no crea contenedor de scroll). Con `:sticky-header="false"` el wrapper
-  scrollea en horizontal (`overflow-x: auto`) para tablas más anchas que la página, porque
-  con header sticky lo que sobresale se recorta.
+- **Scroll propio con `fill`** (default): la raíz mide con `ResizeObserver` el alto que queda
+  desde su tope hasta el borde inferior del scroller de la app (`.app-content`; ajustar el
+  selector si el layout usa otro), descontando lo que haya debajo dentro del page, y el
+  wrapper scrollea en ambos ejes con el header sticky adentro. Sin `fill` (o en mobile)
+  crece con la página: header sticky contra el scroller (wrapper `overflow: clip`) o, con
+  `:sticky-header="false"`, scroll solo horizontal.
 
 ## Tests
 

@@ -1,5 +1,10 @@
 <template>
-	<div class="dtx-root" :class="`dtx--density-${ density }`">
+	<div
+		ref="rootEl"
+		class="dtx-root"
+		:class="[`dtx--density-${ density }`, fillHeight ? 'dtx-root--fill' : '']"
+		:style="fillHeight ? { height: `${ fillHeight }px` } : null"
+	>
 		<data-table-toolbar
 			v-if="searchable || showDensity || columnManager || $slots.filters || $slots.export || $slots['toolbar-left'] || $slots['toolbar-right']"
 			:table="table"
@@ -26,13 +31,14 @@
 		</data-table-toolbar>
 
 		<!--
-			Sin contenedor de scroll propio (regla scroll-propio de CLAUDE.md): la tabla crece
-			con la página y scrollea .app-content. El header sticky se pega al borde de ese
-			scroller; por eso el wrapper usa overflow: clip (recorta las esquinas redondeadas
-			pero no crea contenedor de scroll). Con stickyHeader=false el wrapper scrollea solo
-			en horizontal (overflow-x) para tablas anchas.
+			fill (default): la tabla ocupa el alto que queda hasta el borde inferior de .app-content
+			y scrollea su propio cuerpo (header sticky dentro, toolbar y paginación siempre a la
+			vista). Pedido explícito: excepción a la regla scroll-propio solo para este componente.
+			Sin fill (o en mobile) vuelve al modelo anterior: crece con la página, el header sticky
+			se resuelve contra .app-content (overflow: clip) o, con stickyHeader=false, el wrapper
+			scrollea solo en horizontal.
 		-->
-		<div class="dtx-wrapper" :class="stickyHeader ? 'dtx-wrapper--sticky' : 'dtx-wrapper--scroll-x'">
+		<div class="dtx-wrapper" :class="wrapperClass">
 			<ui-table container-class="" :class="resizable ? 'dtx-table--fixed' : ''">
 				<ui-table-header>
 					<template v-for="hg in table.getHeaderGroups()" :key="hg.id">
@@ -179,7 +185,7 @@
 </template>
 
 <script setup>
-import { computed, getCurrentInstance } from 'vue';
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref, nextTick } from 'vue';
 import { FlexRender } from '@tanstack/vue-table';
 import { VueDraggable } from 'vue-draggable-plus';
 import { ChevronRight, ChevronDown, GripVertical, Loader2, Search } from 'lucide-vue-next';
@@ -204,6 +210,10 @@ const props = defineProps({
 	getSubRows: { type: Function, default: null },
 	selectable: { type: Boolean, default: false },
 	stickyHeader: { type: Boolean, default: true },
+	// Ocupa el alto disponible de .app-content y scrollea el cuerpo de la tabla.
+	// false = la tabla crece con la página (tablas secundarias dentro de cards, etc.).
+	fill: { type: Boolean, default: true },
+	fillMinHeight: { type: Number, default: 360 },
 	density: { type: String, default: 'normal' },
 	showDensity: { type: Boolean, default: false },
 	columnManager: { type: Boolean, default: false },
@@ -252,6 +262,64 @@ function onSearchInput(value) {
 }
 
 defineExpose({ table });
+
+// --- fill: alto = lo que queda de .app-content desde el tope de la tabla, descontando el
+// contenido que haya debajo (padding de cards, botones) para que todo quepa sin scroll de página.
+const rootEl = ref(null);
+const fillHeight = ref(null);
+let scroller = null;
+let ro = null;
+const mobileMq = typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)') : null;
+
+function measure() {
+	const el = rootEl.value;
+	if(!props.fill || !el || !scroller || mobileMq?.matches) {
+		fillHeight.value = null;
+		return;
+	}
+	const sc = scroller.getBoundingClientRect();
+	const r = el.getBoundingClientRect();
+	const top = r.top - sc.top + scroller.scrollTop;
+	const padBottom = parseFloat(getComputedStyle(scroller).paddingBottom) || 0;
+	// Lo que hay debajo de la tabla dentro del page (no scrollHeight: con contenido corto
+	// se topa al alto del scroller y el cálculo se vuelve circular).
+	let page = el;
+	while(page.parentElement && page.parentElement !== scroller) page = page.parentElement;
+	const below = Math.max(0, page.getBoundingClientRect().bottom - r.bottom);
+	const h = Math.floor(scroller.clientHeight - top - padBottom - below);
+	const next = Math.max(props.fillMinHeight, h);
+	if(next !== fillHeight.value) fillHeight.value = next;
+}
+
+let raf = 0;
+function scheduleMeasure() {
+	cancelAnimationFrame(raf);
+	raf = requestAnimationFrame(measure);
+}
+
+onMounted(async () => {
+	if(!props.fill) return;
+	await nextTick();
+	scroller = rootEl.value?.closest('.app-content') ?? null;
+	if(!scroller) return;
+	measure();
+	ro = new ResizeObserver(scheduleMeasure);
+	ro.observe(scroller);
+	// El contenido de la página (filtros arriba, cosas abajo) cambia el espacio disponible.
+	for(const child of scroller.children) ro.observe(child);
+	mobileMq?.addEventListener('change', scheduleMeasure);
+});
+
+onBeforeUnmount(() => {
+	ro?.disconnect();
+	cancelAnimationFrame(raf);
+	mobileMq?.removeEventListener('change', scheduleMeasure);
+});
+
+const wrapperClass = computed(() => {
+	if(fillHeight.value) return [ 'dtx-wrapper--fill', props.stickyHeader ? 'dtx-wrapper--fill-sticky' : '' ];
+	return props.stickyHeader ? 'dtx-wrapper--sticky' : 'dtx-wrapper--scroll-x';
+});
 function headerById(headerGroup, id) {
 	return headerGroup.headers.find(h => h.column.id === id);
 }
@@ -325,6 +393,25 @@ function colStyle(column) {
 }
 
 .dtx-wrapper--sticky :deep(thead th) {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: hsl(var(--card));
+	box-shadow: inset 0 -1px 0 0 hsl(var(--border));
+}
+
+/* fill: la raíz tiene alto fijo; toolbar y paginación fijos, el cuerpo scrollea. */
+.dtx-root--fill > :not(.dtx-wrapper) {
+	flex-shrink: 0;
+}
+
+.dtx-wrapper--fill {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+}
+
+.dtx-wrapper--fill-sticky :deep(thead th) {
 	position: sticky;
 	top: 0;
 	z-index: 2;
